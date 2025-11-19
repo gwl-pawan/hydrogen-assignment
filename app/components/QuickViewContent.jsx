@@ -6,7 +6,7 @@ import {
   getAdjacentAndFirstAvailableVariants
 } from '@shopify/hydrogen';
 
-import {useState, useMemo} from 'react';
+import {useState, useMemo, useEffect} from 'react';
 
 import {Money} from '@shopify/hydrogen';
 
@@ -29,6 +29,28 @@ export default function QuickViewContent({product}) {
     ...product,
     selectedOrFirstAvailableVariant: selectedVariant,
   });
+
+  const [currentVariant, setCurrentVariant] = useState(selectedVariant);
+  const [variantImageIndex, setVariantImageIndex] = useState(0);
+  const images = product.images.nodes;
+
+  // React to variant change
+useEffect(() => {
+
+  if (!currentVariant) return;
+
+  const variantImgId = currentVariant?.image?.id;
+
+  if (!variantImgId) {
+    setVariantImageIndex(0);
+    return;
+  }
+
+  const idx = images.findIndex((img) => img.id === variantImgId);
+
+  setVariantImageIndex(idx === -1 ? 0 : idx);
+
+}, [currentVariant, images]);
 
   const {settings} = useQuickViewSettings();
 
@@ -70,7 +92,11 @@ const orderClsMap= {
     `${orderClsMap[orderMap.images]}`
       )}>
 
-<Slider images={product.images.nodes} />
+
+
+<Slider images={images} 
+startIndex={variantImageIndex}
+/>
   
       </div>
    
@@ -110,6 +136,7 @@ const orderClsMap= {
     </div>
 
         <ProductFormQuickView
+          updateCurrentVariant={setCurrentVariant}
           orderMap={orderMap}
           orderClsMap={orderClsMap}
           settings={settings}

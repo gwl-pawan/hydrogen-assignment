@@ -1,6 +1,6 @@
 import {useEffect} from "react";
 import {createPortal} from "react-dom";
-import {useQuickView} from "../providers/QuickViewProvider";
+import {useQuickView} from "~/providers/QuickViewProvider";
 import {useFetcher} from 'react-router';
 import QuickViewContent from "~/components/QuickViewContent";
 

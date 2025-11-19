@@ -6,10 +6,11 @@ export function Slider({
   showDots = true,
   showArrows = true,
   autoplay = false,
-  autoplaySpeed = 3000
+  autoplaySpeed = 3000,
+  startIndex = 0
 }) {
   const sliderRef = useRef(null);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(startIndex);
   const autoplayRef = useRef(null);
   const isHovering = useRef(false);
 
@@ -29,10 +30,14 @@ export function Slider({
     }
   };
 
-  // Reset slider on update
-useEffect(() => {
+  useEffect(() => {
   setIndex(0);
 }, [images]);
+
+// Update index when startIndex changes
+useEffect(() => {
+  setIndex(startIndex);
+}, [startIndex]);
 
   /** ------------------------------
    * AUTOPLAY WITH PAUSE ON HOVER

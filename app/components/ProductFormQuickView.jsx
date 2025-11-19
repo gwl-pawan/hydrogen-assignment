@@ -2,7 +2,7 @@ import {Link} from 'react-router';
 import {AddToCartButtonQuickView} from './AddToCartButtonQuickView';
 import {useAside} from './Aside';
 import {useQuickView} from '~/providers/QuickViewProvider';
-import {useState} from 'react'; 
+import {useEffect, useState} from 'react'; 
 import {cn} from '~/lib/cn';
 
 /**
@@ -11,7 +11,7 @@ import {cn} from '~/lib/cn';
  *   selectedVariant: ProductFragment['selectedOrFirstAvailableVariant'];
  * }}
  */
-export function ProductFormQuickView({product, productOptions, selectedVariant, orderMap, settings, orderClsMap}) {
+export function ProductFormQuickView({product, productOptions, selectedVariant, orderMap, settings, orderClsMap, updateCurrentVariant}) {
   const {open} = useAside();
   const {close} = useQuickView();
 
@@ -25,6 +25,21 @@ export function ProductFormQuickView({product, productOptions, selectedVariant, 
   });
   return map;
 });
+
+useEffect(() => {
+  if (!selectedVariant) return;
+
+  const map = {};
+  productOptions.forEach(opt => {
+    const selectedValue = opt.optionValues.find(v => v.selected)?.name;
+    map[opt.name] = selectedValue;
+  });
+
+  setCurrentVariant(selectedVariant);
+  updateCurrentVariant(selectedVariant); 
+
+  setSelectedOptions(map);
+}, [selectedVariant]);
 
 function findVariant(options) {
 
@@ -111,7 +126,11 @@ function findVariant(options) {
                       setSelectedOptions(updatedOptions);
 
                       const matchedVariant = findVariant(updatedOptions);
-                      if (matchedVariant) setCurrentVariant(matchedVariant);
+
+                      if (matchedVariant) {
+                        setCurrentVariant(matchedVariant);
+                         updateCurrentVariant(matchedVariant); 
+                      };
                     }}
                     >
                       <ProductOptionSwatch swatch={swatch} name={name} />

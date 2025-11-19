@@ -66,6 +66,7 @@ const PRODUCT_FRAGMENT = `#graphql
           currencyCode
         }
         image {
+          id
           url
           altText
           width
